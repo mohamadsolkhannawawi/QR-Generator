@@ -10,49 +10,61 @@ function generateQR() {
         return;
     }
 
-    // Reset QR
     qrContainer.innerHTML = "";
 
-    // Generate QR basic
+    // 1. Generate QR dasar (Resolusi Tinggi)
+    // Kita buat 500x500 di sini agar sumbernya tajam, nanti dikecilkan saat ditempel.
     qr = new QRCode(qrContainer, {
         text: url,
-        width: 300,
-        height: 300,
+        width: 500,
+        height: 500,
+        correctLevel: QRCode.CorrectLevel.H, // Menambah tingkat koreksi error agar QR lebih padat
     });
 
     setTimeout(() => {
         const qrCanvas = qrContainer.querySelector("canvas");
         if (!qrCanvas) return;
 
-        // Load background kayu
         const bg = new Image();
-        bg.src = "./Background.jpeg"; // GitHub Pages friendly
+        // Pastikan ekstensi file (.png atau .jpg) sesuai dengan file asli di folder Anda
+        bg.src = "./Background.png";
 
         bg.onload = () => {
             const bgW = bg.width;
             const bgH = bg.height;
 
-            // posisi QR (TUNING UNTUK PAS DI PAPAN)
-            const qrSize = 335;
-            const qrX = bgW * 0.22;
-            const qrY = bgH * 0.37;
+            // === BAGIAN KOREKSI PRESISI ===
 
-            // final canvas
+            // 1. Ukuran QR yang pas
+            // Ukuran 310 terlalu kecil (banyak sisa putih).
+            // Ukuran 430 adalah ukuran ideal untuk memenuhi area kertas tanpa keluar garis.
+            const qrSize = 310;
+
+            // 2. Posisi X (Horizontal) - OTOMATIS TENGAH
+            // Rumus: (Lebar Background - Lebar QR) dibagi 2
+            // Ini menjamin posisi kiri dan kanan seimbang presisi pixel.
+            const qrX = (bgW - qrSize) / 2;
+
+            // 3. Posisi Y (Vertikal)
+            // Area kertas dimulai sekitar pixel ke-345 dari atas gambar.
+            const qrY = 460;
+
+            // === PROSES GAMBAR ===
             const out = document.createElement("canvas");
             out.width = bgW;
             out.height = bgH;
 
             const ctx = out.getContext("2d");
 
-            // draw background kayu
+            // Gambar Background papan kayu
             ctx.drawImage(bg, 0, 0, bgW, bgH);
 
-            // draw QR di papan
+            // Tempelkan QR tepat di tengah koordinat yang sudah dihitung
             ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
 
-            // Enable download
+            // Download output
             downloadBtn.href = out.toDataURL("image/png");
             downloadBtn.style.display = "inline-flex";
         };
-    }, 350);
+    }, 300);
 }
