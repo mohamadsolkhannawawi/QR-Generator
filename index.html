@@ -5,10 +5,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>QR Code Generator - No Ads</title>
 
-        <!-- QRCodeJS CDN -->
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
         <link rel="stylesheet" href="styles.css" />
+
+        <!-- QR Library -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     </head>
     <body>
         <header class="site-header">
@@ -26,7 +26,6 @@
                     type="text"
                     id="urlInput"
                     placeholder="https://example.com"
-                    aria-label="URL untuk dibuat QR"
                 />
 
                 <div class="actions">
@@ -45,101 +44,6 @@
             </section>
         </main>
 
-        <script>
-            let qr;
-
-            function generateQR() {
-                const url = document.getElementById("urlInput").value.trim();
-                const qrContainer = document.getElementById("qrcode");
-                const downloadBtn = document.getElementById("downloadBtn");
-
-                if (!url) {
-                    alert("Masukkan URL terlebih dahulu!");
-                    return;
-                }
-
-                // Hapus QR lama jika ada
-                qrContainer.innerHTML = "";
-
-                // Generate QR baru
-                qr = new QRCode(qrContainer, {
-                    text: url,
-                    width: 250,
-                    height: 250,
-                });
-
-                // Delay sedikit agar QR selesai dirender sebelum diambil sebagai image
-                setTimeout(() => {
-                    let canvas = qrContainer.querySelector("canvas");
-
-                    if (canvas) {
-                        // Tampilkan tombol download
-                        downloadBtn.style.display = "inline-flex";
-
-                        // Buat canvas baru yang menggabungkan bingkai + padding + QR
-                        const origSize = canvas.width || 250;
-                        const padding = 20; // ruang putih di sekitar QR
-                        const borderWidth = 8; // ketebalan garis bingkai
-                        const cornerRadius = 18;
-
-                        const outSize =
-                            origSize + padding * 2 + borderWidth * 2;
-                        const out = document.createElement("canvas");
-                        out.width = outSize;
-                        out.height = outSize;
-                        const ctx = out.getContext("2d");
-
-                        // helper: path rounded rect
-                        function roundRectPath(ctx, x, y, w, h, r) {
-                            const min = Math.min(w, h) / 2;
-                            if (r > min) r = min;
-                            ctx.beginPath();
-                            ctx.moveTo(x + r, y);
-                            ctx.arcTo(x + w, y, x + w, y + h, r);
-                            ctx.arcTo(x + w, y + h, x, y + h, r);
-                            ctx.arcTo(x, y + h, x, y, r);
-                            ctx.arcTo(x, y, x + w, y, r);
-                            ctx.closePath();
-                        }
-
-                        // Fill background (white) for the whole image
-                        ctx.fillStyle = "#ffffff";
-                        ctx.fillRect(0, 0, out.width, out.height);
-
-                        // Draw panel (rounded rect) centered
-                        const panelSize = origSize + padding * 2;
-                        const panelX = (out.width - panelSize) / 2;
-                        const panelY = panelX;
-
-                        roundRectPath(
-                            ctx,
-                            panelX,
-                            panelY,
-                            panelSize,
-                            panelSize,
-                            cornerRadius
-                        );
-                        ctx.fillStyle = "#ffffff"; // panel background
-                        ctx.fill();
-
-                        // Stroke the panel to create a decorative border
-                        ctx.lineWidth = borderWidth;
-                        ctx.strokeStyle =
-                            getComputedStyle(
-                                document.documentElement
-                            ).getPropertyValue("--accent") || "#4f46e5";
-                        ctx.stroke();
-
-                        // Draw the QR (original canvas) centered on top of panel
-                        const imgX = (out.width - origSize) / 2;
-                        const imgY = imgX;
-                        ctx.drawImage(canvas, imgX, imgY, origSize, origSize);
-
-                        // Set download href to the composed image
-                        downloadBtn.href = out.toDataURL("image/png");
-                    }
-                }, 300);
-            }
-        </script>
+        <script src="script.js"></script>
     </body>
 </html>
